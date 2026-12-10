@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "windgate": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/launch.mjs", "mcp"]
+    }
+  }
+}

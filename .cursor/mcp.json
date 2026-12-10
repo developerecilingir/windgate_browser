@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "windgate": {
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/launch.mjs", "mcp"]
+    }
+  }
+}

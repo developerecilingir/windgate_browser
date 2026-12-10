@@ -1,14 +1,17 @@
 {
-  "name": "cilingirbrowser",
-  "version": "0.1.0",
-  "description": "A browser built for AI models, not humans: compact page views, numbered elements, MCP and HTTP interfaces.",
+  "name": "windgate",
+  "version": "0.2.0",
+  "description": "windgate: a web browser built for AI models, not humans. Compact page views, numbered elements, MCP and HTTP interfaces.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/cli.js",
+    "setup": "npm install --no-audit --no-fund && tsc && node dist/cli.js setup",
+    "doctor": "node dist/cli.js doctor",
+    "start": "node dist/cli.js mcp",
     "mcp": "node dist/cli.js mcp",
     "http": "node dist/cli.js http",
-    "test": "npm run build && node test/e2e.mjs"
+    "test": "npm run build && node test/e2e.mjs",
+    "test:real": "npm run build && node test/real-sites.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -23,7 +26,7 @@
   },
   "type": "module",
   "bin": {
-    "cilingirbrowser": "dist/cli.js"
+    "windgate": "dist/cli.js"
   },
   "engines": {
     "node": ">=20"

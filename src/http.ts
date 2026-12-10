@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
-import type { CilingirBrowser } from "./browser.js";
+import type { WindgateBrowser } from "./browser.js";
+import { INSTRUCTIONS } from "./mcp.js";
 import { anthropicTools, callTool, geminiTools, jsonSchemas, openAiTools } from "./tools.js";
 
 export interface HttpOptions {
@@ -34,7 +35,7 @@ function authorized(req: IncomingMessage, token?: string): boolean {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-export function serveHttp(browser: CilingirBrowser, opts: HttpOptions) {
+export function serveHttp(browser: WindgateBrowser, opts: HttpOptions) {
   let queue: Promise<unknown> = Promise.resolve();
   const server = createServer(async (req, res) => {
     try {
@@ -44,15 +45,17 @@ export function serveHttp(browser: CilingirBrowser, opts: HttpOptions) {
       if (!authorized(req, opts.token)) return send(res, 401, { ok: false, error: "Missing or wrong bearer token" });
       if (req.method === "GET" && path === "/") {
         return send(res, 200, {
-          name: "cilingirbrowser",
-          version: "0.1.0",
+          name: "windgate",
+          version: "0.2.0",
           endpoints: {
             "GET /v1/tools?format=json|openai|anthropic|gemini": "tool definitions",
             "POST /v1/call": 'body {"tool": "navigate", "args": {"url": "example.com"}}',
             "POST /v1/tools/{name}": "body is the args object",
+            "GET /v1/instructions": "a system prompt paragraph that explains the browser to any model",
           },
         });
       }
+      if (req.method === "GET" && path === "/v1/instructions") return send(res, 200, { instructions: INSTRUCTIONS, panel: browser.panelUrl ?? null });
       if (req.method === "GET" && path === "/v1/tools") {
         const format = url.searchParams.get("format") ?? "json";
         const body = format === "openai" ? openAiTools() : format === "anthropic" ? anthropicTools() : format === "gemini" ? geminiTools() : jsonSchemas();
