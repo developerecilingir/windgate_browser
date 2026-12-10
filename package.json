@@ -1,0 +1,32 @@
+{
+  "name": "cilingirbrowser",
+  "version": "0.1.0",
+  "description": "A browser built for AI models, not humans: compact page views, numbered elements, MCP and HTTP interfaces.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "mcp": "node dist/cli.js mcp",
+    "http": "node dist/cli.js http",
+    "test": "npm run build && node test/e2e.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "bin": {
+    "cilingirbrowser": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}
