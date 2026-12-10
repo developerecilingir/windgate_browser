@@ -168,6 +168,43 @@ await step("a re-rendered element is found again by its name", async () => {
   assert.match(r.text, /Draft saved/);
 });
 
+await step("single page app: route change without a page load", async () => {
+  await call("navigate", { url: `${base}/spa` });
+  const r = await call("click", { text: "Inbox" });
+  assert.equal(r.status, "ok", r.text);
+  assert.match(r.text, /Now at: .*\/spa\/inbox/);
+  assert.match(r.text, /Mail from Ada/);
+  assert.doesNotMatch(r.text, /Loading…/);
+  const s = await call("click", { text: "Settings" });
+  assert.match(s.text, /textbox "Display name"/);
+});
+
+await step("infinite scroll loads more when scrolled", async () => {
+  const p = await call("navigate", { url: `${base}/feed` });
+  assert.match(p.text, /Post 10/);
+  assert.doesNotMatch(p.text, /Post 11/);
+  const r = await call("scroll", { direction: "bottom" });
+  assert.match(r.text, /lines added/);
+  assert.match(r.text, /Post 11/);
+  assert.doesNotMatch(r.text, /Post 3\b/);
+});
+
+await step("custom dropdown, shadow DOM and modal dialog", async () => {
+  const p = await call("navigate", { url: `${base}/widgets` });
+  assert.match(p.text, /combobox "Country" collapsed/);
+  assert.match(p.text, /Inside shadow/);
+  const sel = await call("select", { text: "Country", values: ["Japan"] });
+  assert.equal(sel.status, "ok", sel.text);
+  assert.match(sel.text, /Picked Japan/);
+  const sh = await call("click", { text: "Shadow button" });
+  assert.match(sh.text, /Shadow clicked/);
+  const open = await call("click", { text: "Delete project", confirm: true });
+  assert.match(open.text, /--- dialog "Are you sure\?" \(modal/);
+  assert.match(open.text, /This cannot be undone/);
+  const yes = await call("click", { text: "Yes, continue" });
+  assert.match(yes.text, /Continued/);
+});
+
 await step("errors are explained for the model", async () => {
   const a = await call("navigate", { url: "http://127.0.0.1:59321/" });
   assert.match(a.text, /refused the connection/);

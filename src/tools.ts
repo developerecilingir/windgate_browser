@@ -112,7 +112,7 @@ export const tools: ToolDef[] = [
   },
   {
     name: "select",
-    description: "Choose option(s) in a <select> by visible label or value.",
+    description: "Choose option(s) by visible label. Works on native <select> and on custom dropdowns (it opens the list and clicks the option).",
     schema: z.object({ ...target, values: z.array(z.string()).min(1) }),
     replay: true,
     run: (b, a) => b.select(pick(a), a.values),

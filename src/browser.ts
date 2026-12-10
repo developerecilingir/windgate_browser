@@ -119,7 +119,6 @@ export function explain(e: unknown, what = ""): string {
     if (/waiting for navigation|page\.goto|goBack|goForward|reload/.test(raw)) return "The page took too long to load. Try again or check the address.";
     return `${what || "The element"} did not become ready in time. Take a new snapshot and check that it is still there.`;
   }
-  if (/not a <select>/.test(raw)) return `${what || "The element"} is not a native select. Click it to open its options, then click the option.`;
   if (/not an <input>|contenteditable/.test(raw)) return `${what || "The element"} cannot be typed into. Pick a textbox from the page view.`;
   if (/has been closed|Target closed/i.test(raw)) return "The tab or browser was closed. Call tabs to see what is open.";
   if (/Execution context was destroyed|rame was detached/.test(raw)) return "The page navigated while the action ran. Take a new snapshot.";
@@ -331,7 +330,8 @@ export class WindgateBrowser {
 
   private async snapshot(tab: Tab, mode: ViewMode, patient = true): Promise<Snapshot> {
     let snap = await this.snapshotOnce(tab, mode);
-    for (let i = 0; patient && i < 2 && snap.lines.length < 3 && !snap.challenge && /^https?:/.test(snap.url); i++) {
+    const loading = (x: Snapshot) => x.lines.length < 3 || x.lines.some((l) => /^(loading|please wait|yükleniyor|lütfen bekleyin)\s*[.…]*$/i.test(l));
+    for (let i = 0; patient && i < 2 && loading(snap) && !snap.challenge && /^https?:/.test(snap.url); i++) {
       await tab.page.waitForTimeout(1200);
       await this.settle(tab.page);
       snap = await this.snapshotOnce(tab, mode);
@@ -693,8 +693,8 @@ export class WindgateBrowser {
 
   private async setField(loc: Locator, value: string | boolean | string[]) {
     const info = await loc.evaluate((el) => ({ tag: el.tagName, type: (el as HTMLInputElement).type ?? "", role: el.getAttribute("role") ?? "" }));
-    if (info.tag === "SELECT") {
-      await this.selectLocator(loc, Array.isArray(value) ? value : [String(value)]);
+    if (info.tag === "SELECT" || info.role === "combobox" && info.tag !== "INPUT" || info.role === "listbox") {
+      await this.selectAny(this.tab(), loc, Array.isArray(value) ? value : [String(value)]);
     } else if (info.type === "checkbox" || info.type === "radio" || info.role === "checkbox" || info.role === "switch") {
       await loc.setChecked(value === true || value === "true" || value === "on" || value === "yes", { timeout: 8000 });
     } else {
@@ -757,12 +757,35 @@ export class WindgateBrowser {
     }
   }
 
+  private async selectAny(tab: Tab, loc: Locator, values: string[]) {
+    const tag = await loc.evaluate((el) => el.tagName);
+    if (tag === "SELECT") {
+      await this.selectLocator(loc, values);
+      return;
+    }
+    for (const v of values) {
+      const expanded = await loc.getAttribute("aria-expanded");
+      if (expanded !== "true") await loc.click({ timeout: 8000 });
+      const option = tab.page
+        .locator('[role="option"], [role="menuitem"], [role="menuitemradio"], [role="listbox"] li, [role="menu"] li, li[data-value], option')
+        .filter({ hasText: v })
+        .filter({ visible: true })
+        .first();
+      try {
+        await option.click({ timeout: 5000 });
+      } catch {
+        await tab.page.keyboard.press("Escape").catch(() => {});
+        throw new Error(`The list opened but has no visible option "${v}". Click it open and take a snapshot to see the options.`);
+      }
+    }
+  }
+
   async select(target: Target, values: string[]): Promise<ActionResult> {
     return this.guarded(async () => {
       const tab = this.tab();
       const before = { url: tab.page.url() };
       const { loc, ref, note } = await this.resolve(tab, target);
-      await this.selectLocator(loc, values);
+      await this.selectAny(tab, loc, values);
       return this.finish(tab, `Selected ${JSON.stringify(values)} in [${ref}]${note}`, before);
     }, "The select");
   }

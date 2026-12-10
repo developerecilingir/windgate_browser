@@ -476,6 +476,19 @@ export function snapshotInPage(opts: SnapshotOptions): FrameSnapshot {
       return;
     }
 
+    const role = el.getAttribute("role");
+    if ((role === "dialog" || role === "alertdialog" || (tag === "DIALOG" && (el as HTMLDialogElement).open)) && boxVisible(el)) {
+      flush();
+      const modal = el.getAttribute("aria-modal") === "true" || (tag === "DIALOG" && el.matches(":modal"));
+      const lb = el.getAttribute("aria-labelledby");
+      const title = el.getAttribute("aria-label") ?? (lb ? document.getElementById(lb.split(/\s+/)[0])?.textContent : "") ?? "";
+      lines.push(`--- dialog${title.trim() ? ` ${q(clip(title, 80))}` : ""}${modal ? " (modal: the rest of the page is blocked until it is closed)" : ""} ---`);
+      childrenOf(el).forEach(walk);
+      flush();
+      lines.push("--- end of dialog ---");
+      return;
+    }
+
     const block = !s.display.startsWith("inline") && s.display !== "contents";
     const cell = s.display === "table-cell";
 

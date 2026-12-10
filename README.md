@@ -164,7 +164,7 @@ node dist/cli.js tools
 npm test
 ```
 
-Yerel bir test sitesinde 25 senaryo uçtan uca denenir: akıllı görünüm, arama, veri çıkarma, tablolar, bölüm okuma, form, katman engeli, yeniden çizim, hata mesajları, onay, panel, toplu adım, hafıza, sekmeler, CAPTCHA bildirimi, iframe, MCP, izinli siteler ve kurulum.
+Yerel bir test sitesinde 28 senaryo uçtan uca denenir: akıllı görünüm, tek sayfa uygulama, sonsuz kaydırma, özel açılır liste, shadow DOM, açılır pencere, arama, veri çıkarma, tablolar, bölüm okuma, form, katman engeli, yeniden çizim, hata mesajları, onay, panel, toplu adım, hafıza, sekmeler, CAPTCHA bildirimi, iframe, MCP, izinli siteler ve kurulum.
 
 ```
 npm run test:real

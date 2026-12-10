@@ -49,6 +49,58 @@ export function startSite() {
       const sec = (t, n) => `<h2>${t}</h2>` + Array.from({ length: n }, (_, i) => `<p>${t} paragraph ${i + 1} with some words in it.</p>`).join("");
       return html(page("Long", `<h1>Manual</h1>${sec("Installation", 30)}${sec("Pricing", 5)}${sec("Troubleshooting", 40)}`));
     }
+    if (url.pathname === "/spa") {
+      return html(page("App", `
+        <h1>App</h1>
+        <nav><a href="/spa/inbox" data-route>Inbox</a> <a href="/spa/settings" data-route>Settings</a></nav>
+        <main id="view"><p>Pick a section.</p></main>
+        <script>
+          const views = { "/spa/inbox": "<h2>Inbox</h2><ul><li>Mail from Ada</li><li>Mail from Linus</li></ul>", "/spa/settings": "<h2>Settings</h2><label>Display name <input id=dn></label><button id=save>Save</button>" };
+          document.addEventListener("click", (e) => {
+            const a = e.target.closest("a[data-route]");
+            if (!a) return;
+            e.preventDefault();
+            history.pushState({}, "", a.getAttribute("href"));
+            document.getElementById("view").innerHTML = "<p>Loading…</p>";
+            setTimeout(() => { document.getElementById("view").innerHTML = views[a.getAttribute("href")]; document.title = a.textContent; }, 400);
+          });
+        </script>
+      `));
+    }
+    if (url.pathname === "/feed") {
+      return html(page("Feed", `
+        <h1>Feed</h1><div id="feed"></div><div id="sentinel" style="height:40px"></div>
+        <script>
+          let n = 0;
+          const add = () => { for (let i = 0; i < 10; i++) { n++; const d = document.createElement("article"); d.style.height = "200px"; d.innerHTML = "<h3>Post " + n + "</h3><p>Body of post " + n + "</p>"; document.getElementById("feed").appendChild(d); } };
+          add();
+          new IntersectionObserver((es) => { if (es[0].isIntersecting && n < 40) setTimeout(add, 200); }).observe(document.getElementById("sentinel"));
+        </script>
+      `));
+    }
+    if (url.pathname === "/widgets") {
+      return html(page("Widgets", `
+        <h1>Widgets</h1>
+        <div role="combobox" tabindex="0" aria-expanded="false" aria-label="Country" id="cb" style="border:1px solid #999;padding:6px;width:200px;cursor:pointer">Choose…</div>
+        <ul role="listbox" id="lb" style="display:none;border:1px solid #999;width:200px;margin:0;padding:0;list-style:none">
+          <li role="option">Türkiye</li><li role="option">Germany</li><li role="option">Japan</li>
+        </ul>
+        <p id="picked"></p>
+        <fancy-card></fancy-card>
+        <button id="open">Delete project</button>
+        <dialog id="dlg" aria-label="Are you sure?"><p>This cannot be undone.</p><button id="no">Cancel</button><button id="yes">Yes, continue</button></dialog>
+        <p id="result"></p>
+        <script>
+          const cb = document.getElementById("cb"), lb = document.getElementById("lb");
+          cb.onclick = () => { const o = lb.style.display === "none"; lb.style.display = o ? "block" : "none"; cb.setAttribute("aria-expanded", String(o)); };
+          lb.onclick = (e) => { cb.textContent = e.target.textContent; lb.style.display = "none"; cb.setAttribute("aria-expanded", "false"); document.getElementById("picked").textContent = "Picked " + e.target.textContent; };
+          customElements.define("fancy-card", class extends HTMLElement { connectedCallback() { const r = this.attachShadow({ mode: "open" }); r.innerHTML = "<p>Inside shadow</p><button>Shadow button</button><span id=o></span>"; r.querySelector("button").onclick = () => r.getElementById("o").textContent = "Shadow clicked"; } });
+          document.getElementById("open").onclick = () => document.getElementById("dlg").showModal();
+          document.getElementById("no").onclick = () => document.getElementById("dlg").close();
+          document.getElementById("yes").onclick = () => { document.getElementById("dlg").close(); document.getElementById("result").textContent = "Continued"; };
+        </script>
+      `));
+    }
     if (url.pathname === "/overlay") {
       return html(page("Overlay", `
         <h1>Overlay</h1>
