@@ -13,7 +13,7 @@
     "test": "npm run build && node test/e2e.mjs",
     "test:real": "npm run build && node test/real-sites.mjs"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "playwright-core": "^1.65.2",
